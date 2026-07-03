@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CALCULADORA JARABES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div id="exportArea">
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-title">
+        <h1>CALCULADORA JARABES</h1>
+        <span>SISTEMA DE PLANTA CON EXPORTACIÓN Y LOGICA MATEMÁTICA EXACTA</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-badge">PROD COL</span>
+      <div class="date-picker-wrapper">
+        <label for="fechaFiltro">FECHA:</label>
+        <input type="date" id="fechaFiltro" />
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs-container">
+    <button class="tab-button active" id="tab-btn-calculos" onclick="switchTab('tab-calculos')">CÁLCULO DE PRODUCCIÓN</button>
+    <button class="tab-button" id="tab-btn-tanques" onclick="switchTab('tab-tanques')">ASIGNACIÓN DE TANQUES</button>
+  </div>
+
+  <main class="main">
+    
+    <div id="tab-calculos" class="tab-content active">
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">📊</div>
+          Ingreso / Edición de Datos de Production
+        </div>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="producto">Producto</label>
+            <select id="producto" onchange="cargarFormatosDinamicos()">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tamano">Tamaño / Formato</label>
+            <select id="tamano" disabled>
+              <option value="">-- Seleccionar Producto Primero --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cajas">Cajas a Producir</label>
+            <input type="number" id="cajas" min="1" placeholder="Ej: 5000" />
+          </div>
+          <div class="form-group">
+            <label for="linea">Línea</label>
+            <select id="linea">
+              <option value="">-- Seleccionar --</option>
+              <option value="1">Línea 1</option>
+              <option value="2">Línea 2</option>
+              <option value="3">Línea 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-guardar-principal" onclick="procesarFormulario()">➕ Calcular</button>
+          <button class="btn-ghost" id="btn-cancelar-edicion" style="display:none;" onclick="cancelarEdicion()">❌ Cancelar Edición</button>
+          <button class="btn-ghost" onclick="abrirModalLimpiar()">🧹 Limpiar Todo</button>
+          <button class="btn-export" onclick="exportarPDF()">📄 Exportar PDF</button>
+        </div>
+        
+        <div class="msg-error" id="error-msg">Por favor complete todos los campos obligatorios.</div>
+      </div>
+
+      <div class="card sugar-card">
+        <div>
+          <h3>TOTAL DE AZÚCAR REQUERIDA</h3>
+          <p style="font-size:12px; opacity:0.8;">Carga total acumulada en el plan de producción</p>
+        </div>
+        <div class="sugar-value" id="total-azucar-global">0.00 <span style="font-size:14px">Kg</span></div>
+      </div>
+
+      <div class="products-grid" id="products-summary-grid"></div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="tabla-produccion">
+            <thead>
+              <tr>
+                <th>Línea</th>
+                <th>Producto</th>
+                <th>Formato</th>
+                <th>Cajas</th>
+                <th>Litros Jarabe</th>
+                <th>Kit</th>
+                <th>Azúcar (Kg)</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body">
+              <tr>
+                <td colspan="8" class="empty-table">
+                  <span class="empty-icon">📦</span>No hay datos ingresados. Los cálculos aparecerán aquí.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-tanques" class="tab-content">
+      <div class="card" id="tanques-form-card">
+        <div class="card-title">
+          <div class="icon">🛢️</div>
+          Control de Carga en Tanques
+        </div>
+        
+        <div class="capacidades-flex">
+          <div class="capacidad-badge">T1: <b>19.500 L</b></div>
+          <div class="capacidad-badge">T3-T4: <b>17.000 L</b></div>
+          <div class="capacidad-badge">T5-T6: <b>12.000 L</b></div>
+          <div class="capacidad-badge">T7-T9: <b>4.500 L</b></div>
+          <div class="capacidad-badge">T10-T11: <b>33.000 L</b></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tanque-turno">Turno de Trabajo</label>
+            <select id="tanque-turno">
+              <option value="1">Turno 1</option>
+              <option value="2">Turno 2</option>
+              <option value="3">Turno 3</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tanque-producto">Producto Disponible</label>
+            <select id="tanque-producto" onchange="actualizarSaldoDisponibleLabel()">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tanque-seleccion">Tanque Destino</label>
+            <select id="tanque-seleccion">
+              <option value="">-- Seleccionar --</option>
+              <option value="1">Tanque 1 (19.500 L)</option>
+              <option value="3">Tanque 3 (17.000 L)</option>
+              <option value="4">Tanque 4 (17.000 L)</option>
+              <option value="5">Tanque 5 (12.000 L)</option>
+              <option value="6">Tanque 6 (12.000 L)</option>
+              <option value="7">Tanque 7 (4.500 L)</option>
+              <option value="8">Tanque 8 (4.500 L)</option>
+              <option value="9">Tanque 9 (4.500 L)</option>
+              <option value="10">Tanque 10 (33.000 L)</option>
+              <option value="11">Tanque 11 (33.000 L)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tanque-litros" id="label-tanque-litros">Litros a Cargar</label>
+            <div class="input-with-btn">
+              <input type="number" id="tanque-litros" min="-100000" placeholder="Ej: 15000" />
+              <button type="button" class="btn-max-saldo" onclick="cargarMaxSaldoPendiente()">MAX</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="asignarTanque()">🛢️ Registrar Preparación</button>
+        </div>
+        <div class="msg-error" id="tanques-error-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><div class="icon">🏢</div>Estado de la Planta de Jarabes</div>
+
+        <div class="turnos-section-title">🌅 Turno 1</div>
+        <div class="tanques-grid-turno" id="grid-tanques-turno-1"></div>
+
+        <div class="turnos-section-title">☀️ Turno 2</div>
+        <div class="tanques-grid-turno" id="grid-tanques-turno-2"></div>
+
+        <div class="turnos-section-title">🌙 Turno 3</div>
+        <div class="tanques-grid-turno" id="grid-tanques-turno-3"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3>¿Limpiar toda la programación?</h3>
+    <p>Esta acción borrará todos los cálculos y las asignaciones de tanques actuales de manera permanente.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="cerrarModalLimpiar()">Cancelar</button>
+      <button class="btn-primary" onclick="limpiarTodo()">Sí, Limpiar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js\script.js"></script>
+
+</body>
+</html>
